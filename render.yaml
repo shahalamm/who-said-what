@@ -1,0 +1,12 @@
+# Render Blueprint. Create a new Blueprint from this repo and Render reads this.
+services:
+  - type: web
+    name: who-said-that
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
