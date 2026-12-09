@@ -19,7 +19,6 @@ interface Player {
 
 interface Submission {
   text: string;
-  passed: boolean;
 }
 
 interface PoolEntry {
@@ -267,7 +266,7 @@ export class GameEngine {
 
   // ------------------------------------------------------------- answering --
 
-  submitAnswer(socketId: string, payload: { text: string; pass?: boolean }): P.Ack<null> {
+  submitAnswer(socketId: string, payload: { text: string }): P.Ack<null> {
     const ctx = this.context(socketId);
     if ("error" in ctx) return fail(ctx.error);
     const { room, player } = ctx;
@@ -275,11 +274,10 @@ export class GameEngine {
     // Duplicate submissions, including two taps racing the deadline, are refused.
     if (room.round.answers.has(player.id)) return fail("You have already submitted.");
 
-    const passed = payload.pass === true;
-    const text = passed ? "" : String(payload.text ?? "").trim().slice(0, P.MAX_ANSWER_LENGTH);
-    if (!passed && text.length === 0) return fail("Write something, or tap Pass.");
+    const text = String(payload.text ?? "").trim().slice(0, P.MAX_ANSWER_LENGTH);
+    if (text.length === 0) return fail("Write something to submit.");
 
-    room.round.answers.set(player.id, { text, passed });
+    room.round.answers.set(player.id, { text });
     this.touch(room);
     this.publish(room);
     this.maybeEndAnswering(room);
@@ -311,9 +309,7 @@ export class GameEngine {
     this.clearTimer(room);
     const round = room.round;
 
-    const real = [...round.answers.entries()].filter(
-      ([, a]) => !a.passed && a.text.trim().length > 0
-    );
+    const real = [...round.answers.entries()].filter(([, a]) => a.text.trim().length > 0);
 
     if (real.length < 2) {
       if (this.connectedCount(room) < 2) {
@@ -393,13 +389,31 @@ export class GameEngine {
     if (pending.length === 0) this.endGuessing(room);
   }
 
+  /**
+   * Guesses are frozen and the answers stay anonymous: the group talks it out
+   * until the host reveals. No timer -- discussion takes as long as it takes.
+   */
   private endGuessing(room: Room): void {
     if (room.phase !== "guessing" || !room.round) return;
     this.clearTimer(room);
+    room.phase = "discussion";
+    room.notice = null;
+    this.publish(room);
+  }
+
+  revealAnswers(socketId: string): P.Ack<null> {
+    const ctx = this.context(socketId);
+    if ("error" in ctx) return fail(ctx.error);
+    const { room, player } = ctx;
+    if (room.hostId !== player.id) return fail("Only the host can reveal the answers.");
+    if (room.phase !== "discussion" || !room.round) return fail("Nothing to reveal right now.");
+
     this.score(room);
     room.phase = "reveal";
     room.notice = null;
+    this.touch(room);
     this.publish(room);
+    return ok(null);
   }
 
   /** One point per correct guess. Idempotent: never awards twice. */
@@ -546,8 +560,7 @@ export class GameEngine {
         submittedCount: round.answers.size,
         expectedCount: room.players.size,
         youSubmitted: Boolean(mine),
-        yourAnswer: mine && !mine.passed ? mine.text : null,
-        youPassed: mine?.passed ?? false,
+        yourAnswer: mine ? mine.text : null,
         canSkipQuestion: room.hostId === me.id && round.answers.size === 0,
       };
     }
@@ -569,6 +582,22 @@ export class GameEngine {
         youLocked: round.locked.has(me.id),
         lockedCount: round.locked.size,
         expectedCount: room.players.size,
+      };
+    }
+
+    if (room.phase === "discussion") {
+      const mine = round.guesses.get(me.id) ?? new Map<string, string>();
+      return {
+        ...base,
+        phase: "discussion",
+        question: round.question.text,
+        answers: round.pool.map((a) => ({
+          id: a.id,
+          text: a.text,
+          mine: a.authorId === me.id,
+        })),
+        candidates: base.roster.map((r) => ({ id: r.id, name: r.name })),
+        yourGuesses: Object.fromEntries(mine),
       };
     }
 

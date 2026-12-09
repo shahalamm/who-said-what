@@ -9,7 +9,7 @@
  */
 
 export type Intensity = "mild" | "spicy";
-export type Phase = "lobby" | "answering" | "guessing" | "reveal" | "gameover";
+export type Phase = "lobby" | "answering" | "guessing" | "discussion" | "reveal" | "gameover";
 
 export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 12;
@@ -56,11 +56,10 @@ export interface AnsweringView extends BaseView {
   deadline: number;
   submittedCount: number;
   expectedCount: number;
-  /** True once you have submitted (an answer or a pass). */
+  /** True once you have submitted. */
   youSubmitted: boolean;
   /** Your own answer text, echoed back so a refresh restores it. */
   yourAnswer: string | null;
-  youPassed: boolean;
   /** Host may skip only while nobody has submitted. */
   canSkipQuestion: boolean;
 }
@@ -85,6 +84,19 @@ export interface GuessingView extends BaseView {
   youLocked: boolean;
   lockedCount: number;
   expectedCount: number;
+}
+
+/**
+ * Guessing is over and everyone's guesses are frozen, but the authors are
+ * still secret. The group argues it out here until the host reveals.
+ */
+export interface DiscussionView extends BaseView {
+  phase: "discussion";
+  question: string;
+  answers: GuessableAnswer[];
+  candidates: { id: string; name: string }[];
+  /** Your own locked guesses, so you can argue your case. */
+  yourGuesses: Record<string, string>;
 }
 
 export interface RevealedAnswer {
@@ -126,7 +138,13 @@ export interface GameOverView extends BaseView {
   winnerNames: string[];
 }
 
-export type View = LobbyView | AnsweringView | GuessingView | RevealView | GameOverView;
+export type View =
+  | LobbyView
+  | AnsweringView
+  | GuessingView
+  | DiscussionView
+  | RevealView
+  | GameOverView;
 
 export interface Session {
   roomCode: string;
@@ -150,16 +168,15 @@ export interface ClientEvents {
     ack: (res: Ack<null>) => void
   ) => void;
   startGame: (ack: (res: Ack<null>) => void) => void;
-  submitAnswer: (
-    payload: { text: string; pass?: boolean },
-    ack: (res: Ack<null>) => void
-  ) => void;
+  submitAnswer: (payload: { text: string }, ack: (res: Ack<null>) => void) => void;
   skipQuestion: (ack: (res: Ack<null>) => void) => void;
   setGuess: (
     payload: { answerId: string; playerId: string | null },
     ack: (res: Ack<null>) => void
   ) => void;
   lockGuesses: (ack: (res: Ack<null>) => void) => void;
+  /** Host only, during discussion: show everyone the authors and the scores. */
+  revealAnswers: (ack: (res: Ack<null>) => void) => void;
   nextRound: (ack: (res: Ack<null>) => void) => void;
   rematch: (ack: (res: Ack<null>) => void) => void;
   leaveRoom: (ack: (res: Ack<null>) => void) => void;

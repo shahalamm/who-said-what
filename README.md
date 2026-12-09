@@ -23,20 +23,26 @@ game state lives in memory on the server, so there is no database to run.
    Spicy), and can start once 3 players are in. Maximum 12.
 2. **Answer privately.** Everyone sees the same question and writes a short
    answer. Others only ever see the count ("4 of 6 answered"), never the text.
-   60 seconds by default. Anyone can **pass** without giving a reason, and the
-   host can **skip** a question as long as nobody has answered yet.
+   60 seconds by default. The host can **skip** a question as long as nobody
+   has answered yet.
 3. **Guess the authors.** Answers appear in a shared shuffled order with no
    names. You tap a name for every answer except your own, then lock in.
-   45 seconds by default. Guesses stay private until the reveal.
-4. **Reveal and score.** Authors are revealed, you see which guesses you got
+   45 seconds by default. Guesses stay private.
+4. **Discuss.** Once everyone has locked in (or the clock runs out) the answers
+   stay on screen with the authors still hidden, and guesses can no longer be
+   changed. There is **no timer** here: argue for as long as you like. Only the
+   host can end it, with **Reveal the authors**.
+5. **Reveal and score.** Authors are revealed, you see which guesses you got
    right, and how many people guessed each answer correctly. **1 point per
    correct guess**; guesses you never made score 0. Round scores and the
    cumulative leaderboard are shown, and the host moves on.
-5. **Winner.** After the last round the winner (or tied winners) is shown, and
+6. **Winner.** After the last round the winner (or tied winners) is shown, and
    the host can call a rematch with the same group and fresh questions.
 
 If fewer than two answers come in, the round is not scored: a fresh question is
-loaded and the round number stays the same.
+loaded and the round number stays the same. There is no pass option -- if you
+do not want to answer a question, ask the host to skip it before anyone
+submits.
 
 ## Running it locally
 
@@ -83,10 +89,11 @@ npm test
 `npm test` boots the built server with 3-second phases and runs
 `tests/integration.mjs`: four independent Socket.IO clients play a complete
 two-round game. It covers joining by code, answer privacy in the raw websocket
-payloads, duplicate-submission refusal, pass and skip, timer expiry, early
-advance when everyone is in, scoring, reconnecting with a forged and a valid
-token, the fresh-question rule, game over, rematch, host handover and
-mid-game-join refusal.
+payloads, duplicate-submission refusal, host skip, timer expiry, early advance
+when everyone is in, the host-gated reveal (authors stay hidden through the
+whole discussion phase, and only the host can end it), scoring, reconnecting
+with a forged and a valid token, the fresh-question rule, game over, rematch,
+host handover and mid-game-join refusal.
 
 ## Configuration
 
@@ -143,11 +150,12 @@ owns room state, permissions, deadlines and scoring. Every client gets its own
 view object built for the phase it is in, so a player's browser is never sent
 something it should not see.
 
-**Author mappings never leave the server before the reveal.** During guessing,
-each answer is sent as `{ id, text, mine }` with an opaque per-round id. There
-is no author field anywhere in the payload -- the test asserts the strings
-`authorId` and `authorName` never appear in any client's received messages
-before the reveal. Your own guesses come back only to you.
+**Author mappings never leave the server before the reveal.** Through both
+guessing and discussion, each answer is sent as `{ id, text, mine }` with an
+opaque per-round id. There is no author field anywhere in the payload -- the
+test asserts the strings `authorId` and `authorName` never appear in any
+client's received messages until the host reveals. Your own guesses come back
+only to you.
 
 **Reconnect tokens.** On joining, a player gets a random token stored in
 `localStorage`. Refreshing or dropping off wifi restores the seat, the submitted
@@ -169,13 +177,14 @@ leaves the lobby, and are reaped after 30 minutes of being both idle and empty.
 
 ## Questions
 
-54 original questions across friendships, dating, money etiquette, work, social
-media and everyday opinions, split into Mild (26) and Spicy (28). Each asks for
-an opinion or a reason rather than a yes/no. No question is repeated within a
-game, and none ask anyone to disclose trauma, private information or intimate
-experiences -- passing is always available and never needs explaining.
+48 questions written for one specific group of friends -- Gargi, Shubhika,
+Subhadev, Shah, Anubha, Aparna, Junaid and Akansha -- split into Mild (24,
+affectionate teasing) and Spicy (24, pointed enough to start an argument).
+Each asks for an opinion, a reason or a choice, so answers are distinctive
+enough to be guessable. No question repeats within a game.
 
-Add your own in `server/src/questions.ts`.
+To play with a different group, rewrite `server/src/questions.ts`. Nothing else
+depends on the names.
 
 ## Layout
 
@@ -187,7 +196,8 @@ server/src/
   protocol.ts    wire types shared with the client
 client/src/
   App.tsx        connection, session restore, phase routing
-  components/    Landing, Lobby, Answering, Guessing, Reveal, GameOver, Timer
+  components/    Landing, Lobby, Answering, Guessing, Discussion, Reveal,
+                 GameOver, Timer
 tests/
   integration.mjs  four clients playing a full game
   run.mjs          boots the server with short phases and runs the above

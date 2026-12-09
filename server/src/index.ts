@@ -88,6 +88,8 @@ io.on("connection", (socket) => {
     ack(engine.submitAnswer(socket.id, payload ?? { text: "" }))
   );
 
+  socket.on("revealAnswers", (ack) => ack(engine.revealAnswers(socket.id)));
+
   socket.on("skipQuestion", (ack) => ack(engine.skipQuestion(socket.id)));
 
   socket.on("setGuess", (payload, ack) =>

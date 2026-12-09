@@ -1,86 +1,86 @@
 export type Intensity = "mild" | "spicy";
 
-export type Category =
-  | "friendships"
-  | "dating"
-  | "money"
-  | "work"
-  | "social-media"
-  | "everyday";
+/** Who a question is mainly about. "group" questions name nobody. */
+export type Subject =
+  | "gargi"
+  | "shubhika"
+  | "subhadev"
+  | "shah"
+  | "anubha"
+  | "aparna"
+  | "junaid"
+  | "akansha"
+  | "group";
 
 export interface Question {
   id: string;
   text: string;
   intensity: Intensity;
-  category: Category;
+  subject: Subject;
 }
 
 /**
- * Seed question bank.
+ * Question bank written for one specific group of friends.
  *
- * Every question asks for an opinion or a reason, so answers are more
- * interesting than "yes" / "no". Deliberately divisive, but none of them ask
- * anyone to disclose trauma, private information, or intimate experiences --
- * they are about etiquette, judgement and taste.
+ * Mild questions are affectionate teasing. Spicy ones are pointed enough to
+ * start an argument. Every question asks for an opinion, a reason or a choice,
+ * so the answers are distinctive enough to be guessable.
+ *
+ * To play with a different group, rewrite this file: nothing else depends on
+ * the names.
  */
 export const QUESTIONS: Question[] = [
   // ---------------------------------------------------------------- mild ----
-  { id: "m01", intensity: "mild", category: "money", text: "A friend forgets their wallet at dinner for the third time this year. How do you handle the bill tonight?" },
-  { id: "m02", intensity: "mild", category: "everyday", text: "What is the most overrated food that everyone pretends to love, and what gives it away?" },
-  { id: "m03", intensity: "mild", category: "social-media", text: "How many posts about the same holiday is too many? Defend your number." },
-  { id: "m04", intensity: "mild", category: "friendships", text: "A friend is twenty-five minutes late every single time you meet. What do you start doing about it?" },
-  { id: "m05", intensity: "mild", category: "everyday", text: "Window seat or aisle seat, and what is the real argument for yours?" },
-  { id: "m06", intensity: "mild", category: "work", text: "Camera on or camera off as the default in meetings? Make the case." },
-  { id: "m07", intensity: "mild", category: "money", text: "A big group restaurant bill: split evenly or pay for what you ordered? Why that way?" },
-  { id: "m08", intensity: "mild", category: "social-media", text: "Is it fine to unfollow a close friend purely because their posting irritates you? Explain yourself." },
-  { id: "m09", intensity: "mild", category: "everyday", text: "Which household chore is everyone doing wrong, and what is the correct way?" },
-  { id: "m10", intensity: "mild", category: "friendships", text: "How long can a friend keep something they borrowed before it is simply theirs now?" },
-  { id: "m11", intensity: "mild", category: "work", text: "Name a meeting that should always have been a message. Why does it keep surviving?" },
-  { id: "m12", intensity: "mild", category: "everyday", text: "Which rule of public transport etiquette do people break constantly, and what should happen to them?" },
-  { id: "m13", intensity: "mild", category: "money", text: "Is tipping for counter service reasonable? What is your actual rule?" },
-  { id: "m14", intensity: "mild", category: "social-media", text: "You look great in a group photo and everyone else looks terrible. Post it or not? Why?" },
-  { id: "m15", intensity: "mild", category: "work", text: "Someone keeps presenting shared work as their own in standup. What is your move?" },
-  { id: "m16", intensity: "mild", category: "everyday", text: "What is the pettiest thing you would genuinely end a road trip over?" },
-  { id: "m17", intensity: "mild", category: "friendships", text: "What makes a group chat worth muting forever, and what do you say when someone notices?" },
-  { id: "m18", intensity: "mild", category: "everyday", text: "Which widely loved film is actually bad? What is your evidence?" },
-  { id: "m19", intensity: "mild", category: "money", text: "A friend requests four pounds for a coffee they bought you last week. Reasonable or absurd, and why?" },
-  { id: "m20", intensity: "mild", category: "work", text: "Should your work calendar say what the meeting is really about? Where is the line?" },
-  { id: "m21", intensity: "mild", category: "social-media", text: "What is a fair reply time for a text from a close friend, and what officially counts as ignoring them?" },
-  { id: "m22", intensity: "mild", category: "everyday", text: "Which life hack does everyone repeat that plainly does not work?" },
-  { id: "m23", intensity: "mild", category: "friendships", text: "Nobody in the group plans anything. Whose job is it now, and how did they get it?" },
-  { id: "m24", intensity: "mild", category: "work", text: "Is it acceptable to decline a meeting with no reason given? Defend your answer." },
-  { id: "m25", intensity: "mild", category: "everyday", text: "One small thing about your town should be changed immediately. Why that one?" },
-  { id: "m26", intensity: "mild", category: "social-media", text: "Would you tell a friend their post was embarrassing, or let it stay up? What decides it?" },
+  { id: "m01", intensity: "mild", subject: "gargi", text: "Gargi has been to 15 countries. Which one was the real mission, and what was she actually doing there?" },
+  { id: "m02", intensity: "mild", subject: "gargi", text: "Gargi has never once joined us for lunch. What is she really doing in that hour?" },
+  { id: "m03", intensity: "mild", subject: "shubhika", text: "Which of Shubhika's bakes would you pay real money for, and which one should never leave her kitchen?" },
+  { id: "m04", intensity: "mild", subject: "shubhika", text: "Shubhika opens a bakery tomorrow. What is the one signature item, and what is it called?" },
+  { id: "m05", intensity: "mild", subject: "subhadev", text: "Subhadev is going into construction. What does he build first, and who from this group does he hire?" },
+  { id: "m06", intensity: "mild", subject: "subhadev", text: "Subhadev always tells the truth. What is the one question you would never dare ask him?" },
+  { id: "m07", intensity: "mild", subject: "shah", text: "Shah is the quietest one in the room. What is he actually thinking while the rest of us talk?" },
+  { id: "m08", intensity: "mild", subject: "shah", text: "Shah is a middle child. What is the most middle-child thing he does without realising it?" },
+  { id: "m09", intensity: "mild", subject: "group", text: "Two new fathers here: Subhadev and Shah. Whose kid grows up more disciplined, and why?" },
+  { id: "m10", intensity: "mild", subject: "anubha", text: "Anubha already answers to three names. What should the fourth nickname be, and what earns it?" },
+  { id: "m11", intensity: "mild", subject: "aparna", text: "Aparna is getting married. Whose speech is most likely to ruin the wedding, and what do they say?" },
+  { id: "m12", intensity: "mild", subject: "aparna", text: "Aparna swears blush pink suits her best. Which colour should someone in this group be banned from wearing?" },
+  { id: "m13", intensity: "mild", subject: "junaid", text: "Junaid replies to messages at hours no human should be awake. What is he doing at 2am that he calls work?" },
+  { id: "m14", intensity: "mild", subject: "akansha", text: "Is there any meal where paneer is genuinely the wrong answer? Convince Akansha." },
+  { id: "m15", intensity: "mild", subject: "akansha", text: "Karthik is Akansha's favourite manager. What does he do that the rest of us should steal?" },
+  { id: "m16", intensity: "mild", subject: "akansha", text: "Akansha is the strictest person here. Which of her rules would you actually adopt for yourself?" },
+  { id: "m17", intensity: "mild", subject: "group", text: "This group is stuck in an airport for twelve hours. Who cracks first, and what do they do?" },
+  { id: "m18", intensity: "mild", subject: "group", text: "Who here would last longest without their phone, and who folds within the hour?" },
+  { id: "m19", intensity: "mild", subject: "group", text: "One person here is secretly the most dramatic. Name them and the moment that proves it." },
+  { id: "m20", intensity: "mild", subject: "group", text: "We can send one person to negotiate a raise for all of us. Who goes, and what do they open with?" },
+  { id: "m21", intensity: "mild", subject: "group", text: "Which two people here would be a disaster as flatmates, and what is the very first fight about?" },
+  { id: "m22", intensity: "mild", subject: "group", text: "Who would plan the best trip for this group, and who should never be allowed near the planning?" },
+  { id: "m23", intensity: "mild", subject: "group", text: "This group starts a business tomorrow. What is it, and who gets fired first?" },
+  { id: "m24", intensity: "mild", subject: "group", text: "Whose desk would tell you the most about them if you turned up unannounced? What would you find?" },
 
   // --------------------------------------------------------------- spicy ----
-  { id: "s01", intensity: "spicy", category: "money", text: "Two people in the group earn triple what everyone else does. How should a group holiday actually be paid for?" },
-  { id: "s02", intensity: "spicy", category: "dating", text: "A friend starts dating someone you used to date. What were they obliged to tell you first?" },
-  { id: "s03", intensity: "spicy", category: "friendships", text: "Your friend's partner is openly rude to them in front of everyone. Do you say something, and to whom?" },
-  { id: "s04", intensity: "spicy", category: "money", text: "A friend owes you a serious amount and keeps posting expensive nights out. What do you do about it?" },
-  { id: "s05", intensity: "spicy", category: "work", text: "You discover a teammate is paid far more for the same job. What is your next move?" },
-  { id: "s06", intensity: "spicy", category: "dating", text: "Reading someone's whole social media before a first date: research or surveillance? Where is your line?" },
-  { id: "s07", intensity: "spicy", category: "friendships", text: "A friend asks you to back up a lie to their partner about where they were. What is your answer?" },
-  { id: "s08", intensity: "spicy", category: "money", text: "Should a wedding gift scale with how expensive the wedding was? Explain the logic." },
-  { id: "s09", intensity: "spicy", category: "work", text: "Is it acceptable to interview elsewhere while your team is mid-crisis? Why?" },
-  { id: "s10", intensity: "spicy", category: "social-media", text: "A friend posts an opinion you find indefensible. Engage, mute, or unfollow -- and why that one?" },
-  { id: "s11", intensity: "spicy", category: "dating", text: "Who should pay on a first date, and what does the answer actually signal?" },
-  { id: "s12", intensity: "spicy", category: "friendships", text: "A friend cancels last minute every time. How many times before you stop inviting them, and what do you tell them?" },
-  { id: "s13", intensity: "spicy", category: "money", text: "Is it fair to expect family to lend you money interest-free? Make the case." },
-  { id: "s14", intensity: "spicy", category: "work", text: "Would you report a colleague for padding expenses? What amount changes your answer?" },
-  { id: "s15", intensity: "spicy", category: "dating", text: "How far into dating someone is it fine to still be on the apps? Justify your number." },
-  { id: "s16", intensity: "spicy", category: "social-media", text: "Is it alright to post a photo of someone else's child without asking them? Why?" },
-  { id: "s17", intensity: "spicy", category: "friendships", text: "Your friend's new business is a bad idea and they want your money. What do you actually say?" },
-  { id: "s18", intensity: "spicy", category: "money", text: "Should whoever earns the most always pick the restaurant? Why or why not?" },
-  { id: "s19", intensity: "spicy", category: "work", text: "Is doing the bare minimum a reasonable answer to a bad manager, or a cop-out? Defend it." },
-  { id: "s20", intensity: "spicy", category: "dating", text: "Should couples share phone passwords? What is the real reason behind your answer?" },
-  { id: "s21", intensity: "spicy", category: "friendships", text: "One friend always turns up to dinners empty-handed. Do you raise it or absorb it forever?" },
-  { id: "s22", intensity: "spicy", category: "social-media", text: "Is screenshotting a private message to show someone else ever justified? When exactly?" },
-  { id: "s23", intensity: "spicy", category: "work", text: "Your manager takes credit for your idea in front of leadership. What do you do in the room?" },
-  { id: "s24", intensity: "spicy", category: "money", text: "Should an inheritance be split equally between siblings regardless of who did the caring? Why?" },
-  { id: "s25", intensity: "spicy", category: "dating", text: "Name a real dealbreaker that people pretend is shallow. Defend it." },
-  { id: "s26", intensity: "spicy", category: "friendships", text: "Who gets to decide a friendship is over: the one who walks away or the one who stays?" },
-  { id: "s27", intensity: "spicy", category: "social-media", text: "Should there be a rule about posting someone's news before they have told their own people? What is it?" },
-  { id: "s28", intensity: "spicy", category: "everyday", text: "Is it ever right to recline your seat fully on a short flight? Make your case." },
+  { id: "s01", intensity: "spicy", subject: "gargi", text: "Gargi never tells a full story. What is the biggest thing she has left out, and why is she leaving it out?" },
+  { id: "s02", intensity: "spicy", subject: "gargi", text: "Gargi has a stake in half the businesses we know about. Where is that money really coming from?" },
+  { id: "s03", intensity: "spicy", subject: "gargi", text: "If Gargi really is a secret agent, who here is her handler and who is being watched?" },
+  { id: "s04", intensity: "spicy", subject: "shubhika", text: "Who in this group gives the worst dating advice, and what exactly did they say?" },
+  { id: "s05", intensity: "spicy", subject: "shubhika", text: "You are setting Shubhika up with someone you know. What do you have to warn them about first?" },
+  { id: "s06", intensity: "spicy", subject: "subhadev", text: "Subhadev calls himself a true feminist. What does he genuinely get right, and where is his blind spot?" },
+  { id: "s07", intensity: "spicy", subject: "group", text: "Who here talks loudest about their principles and acts on them the least?" },
+  { id: "s08", intensity: "spicy", subject: "shah", text: "Shah is the kindest person here. Is kindness ever a liability at work? Where should he draw the line?" },
+  { id: "s09", intensity: "spicy", subject: "shah", text: "Who takes the most advantage of Shah being nice, and how do they do it?" },
+  { id: "s10", intensity: "spicy", subject: "anubha", text: "Anubha will argue for capitalism at any opportunity. What is the strongest argument against her that she refuses to hear?" },
+  { id: "s11", intensity: "spicy", subject: "anubha", text: "Should politics ever come up in this group's chat? What happened the last time it did?" },
+  { id: "s12", intensity: "spicy", subject: "group", text: "Who here changes their opinion depending on who is in the room?" },
+  { id: "s13", intensity: "spicy", subject: "aparna", text: "Aparna should have Shah over in Kerala. Who would be the worst houseguest of this lot, and what do they break?" },
+  { id: "s14", intensity: "spicy", subject: "aparna", text: "Who is most likely to be quietly left off a wedding invite list, and would they have deserved it?" },
+  { id: "s15", intensity: "spicy", subject: "junaid", text: "Junaid is blunt to the point of damage. Is that honesty or just rudeness? Where is the line?" },
+  { id: "s16", intensity: "spicy", subject: "junaid", text: "Would you work for Junaid for double the money? What is your one condition?" },
+  { id: "s17", intensity: "spicy", subject: "group", text: "Who here needs to be told to log off and go home, and what would it actually take?" },
+  { id: "s18", intensity: "spicy", subject: "akansha", text: "Is strict management better than friendly management? Defend your answer using someone in this room." },
+  { id: "s19", intensity: "spicy", subject: "group", text: "The group must pick one person here as everyone's manager. Who is it, and who refuses to report to them?" },
+  { id: "s20", intensity: "spicy", subject: "group", text: "Who here would you trust with a real secret, and who would you never tell anything?" },
+  { id: "s21", intensity: "spicy", subject: "group", text: "Who is most likely to leave this group chat first, and what finally pushes them?" },
+  { id: "s22", intensity: "spicy", subject: "group", text: "Who is most different from the version of themselves they present at work?" },
+  { id: "s23", intensity: "spicy", subject: "group", text: "We vote one person off the next group holiday. Who goes, and what is the official reason we give them?" },
+  { id: "s24", intensity: "spicy", subject: "group", text: "Who here owes someone in this group a proper apology, and what is it for?" },
 ];
 
 const BY_INTENSITY: Record<Intensity, Question[]> = {

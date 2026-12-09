@@ -5,6 +5,7 @@ import { Landing } from "./components/Landing";
 import { Lobby } from "./components/Lobby";
 import { Answering } from "./components/Answering";
 import { Guessing } from "./components/Guessing";
+import { Discussion } from "./components/Discussion";
 import { Reveal } from "./components/Reveal";
 import { GameOver } from "./components/GameOver";
 
@@ -134,7 +135,7 @@ export default function App() {
           <Answering
             view={view}
             busy={busy}
-            onSubmit={(text, pass) => void act<null>("submitAnswer", { text, pass })}
+            onSubmit={(text) => void act<null>("submitAnswer", { text })}
             onSkip={() => void act<null>("skipQuestion")}
           />
         );
@@ -147,6 +148,11 @@ export default function App() {
             onGuess={(answerId, playerId) => void act<null>("setGuess", { answerId, playerId })}
             onLock={() => void act<null>("lockGuesses")}
           />
+        );
+        break;
+      case "discussion":
+        body = (
+          <Discussion view={view} busy={busy} onReveal={() => void act<null>("revealAnswers")} />
         );
         break;
       case "reveal":

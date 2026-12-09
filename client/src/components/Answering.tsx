@@ -5,7 +5,7 @@ import { Timer } from "./Timer";
 
 interface Props {
   view: AnsweringView;
-  onSubmit: (text: string, pass: boolean) => void;
+  onSubmit: (text: string) => void;
   onSkip: () => void;
   busy: boolean;
 }
@@ -38,7 +38,7 @@ export function Answering({ view, onSubmit, onSkip, busy }: Props) {
         <div className="card card--locked">
           <span className="tick">&#10003;</span>
           <div>
-            <strong>{view.youPassed ? "You passed this round." : "Answer locked in."}</strong>
+            <strong>Answer locked in.</strong>
             {view.yourAnswer ? <p className="echo">&ldquo;{view.yourAnswer}&rdquo;</p> : null}
             <p className="fineprint">Nobody sees it until the guessing round.</p>
           </div>
@@ -59,18 +59,11 @@ export function Answering({ view, onSubmit, onSkip, busy }: Props) {
           <button
             className="btn btn--primary btn--block"
             disabled={trimmed.length === 0 || busy}
-            onClick={() => onSubmit(trimmed, false)}
+            onClick={() => onSubmit(trimmed)}
           >
             Submit answer
           </button>
-          <button
-            className="btn btn--quiet btn--block"
-            disabled={busy}
-            onClick={() => onSubmit("", true)}
-          >
-            Pass this round
-          </button>
-          <p className="fineprint">Passing needs no explanation. Your answer stays out of the pool.</p>
+          <p className="fineprint">Nobody sees this until the guessing round.</p>
         </div>
       )}
 

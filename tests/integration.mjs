@@ -163,14 +163,10 @@ async function main() {
 
   const emptyAnswer = await cal.expectError("submitAnswer", { text: "   " });
   check("empty answer refused", () => assert.match(emptyAnswer, /Write something/i));
+  const noPass = await cal.call("submitAnswer", { text: "", pass: true });
+  check("there is no pass option", () => assert.equal(noPass.ok, false));
 
-  await cal.ok("submitAnswer", { text: "", pass: true });
-  check("pass is recorded as submitted", () => {
-    assert.equal(cal.view.youSubmitted, true);
-    assert.equal(cal.view.youPassed, true);
-  });
-
-  // Dee never submits: the phase must end on the timer.
+  // Cal and Dee never submit: the phase must end on the timer.
   console.log("  (waiting for the answer timer to expire)");
   await Promise.all(all.map((c) => c.until((v) => v.phase === "guessing", "guessing")));
   check("timer expiry advances the phase", () => assert.equal(dee.view.phase, "guessing"));
@@ -227,10 +223,37 @@ async function main() {
   check("lock progress is shared", () => assert.ok(host.view.lockedCount >= 2));
 
   console.log("  (waiting for the guess timer to expire)");
-  await Promise.all(all.map((c) => c.until((v) => v.phase === "reveal", "reveal")));
+  await Promise.all(all.map((c) => c.until((v) => v.phase === "discussion", "discussion")));
+
+  // ---------------------------------------------------- round 1 discussion --
+  console.log("\nRound 1 -- discussion");
+  check("guessing ends in discussion, not the reveal", () =>
+    assert.equal(host.view.phase, "discussion")
+  );
+  check("authors are still hidden while the group argues", () => {
+    for (const c of all) {
+      assert.ok(!c.allPayloads().includes("authorId"), `${c.label} saw authorId`);
+      assert.ok(!c.allPayloads().includes("authorName"), `${c.label} saw authorName`);
+    }
+  });
+  check("discussion has no deadline", () => assert.equal(host.view.deadline, undefined));
+  check("you can still see your own locked guesses", () =>
+    assert.equal(cal.view.yourGuesses[adaAnswer.id], hostId)
+  );
+  const lateInDiscussion = await dee.expectError("setGuess", {
+    answerId: adaAnswer.id,
+    playerId: hostId,
+  });
+  check("guesses cannot be changed during discussion", () =>
+    assert.match(lateInDiscussion, /Guessing is closed/i)
+  );
+  const nonHostReveal = await cal.expectError("revealAnswers");
+  check("only the host can reveal", () => assert.match(nonHostReveal, /Only the host/i));
 
   // -------------------------------------------------------- round 1 reveal --
   console.log("\nRound 1 -- reveal");
+  await host.ok("revealAnswers");
+  await Promise.all(all.map((c) => c.until((v) => v.phase === "reveal", "reveal")));
   check("authors revealed only now", () => {
     const revealed = host.view.answers.find((a) => a.text.startsWith("Ada says"));
     assert.equal(revealed.authorId, hostId);
@@ -293,11 +316,8 @@ async function main() {
 
   const q2 = host.view.question;
   await host.ok("submitAnswer", { text: "Only answer this round." });
-  await beaBack.ok("submitAnswer", { text: "", pass: true });
-  await cal.ok("submitAnswer", { text: "", pass: true });
-  await dee.ok("submitAnswer", { text: "", pass: true });
-
-  await host.until((v) => v.phase === "answering" && v.question !== q2, "fresh question");
+  // Nobody else answers, so the timer expires with a single answer in hand.
+  await host.until((v) => v.phase === "answering" && v.question !== q2, "fresh question", 20000);
   check("one answer is dropped for a fresh question", () => {
     assert.equal(host.view.phase, "answering");
     assert.equal(host.view.roundNumber, 2);
@@ -325,8 +345,12 @@ async function main() {
     }
   }
   for (const client of live) await client.ok("lockGuesses");
+  await Promise.all(live.map((c) => c.until((v) => v.phase === "discussion", "round 2 discussion")));
+  check("all players locked in ends guessing early", () =>
+    assert.equal(host.view.phase, "discussion")
+  );
+  await host.ok("revealAnswers");
   await Promise.all(live.map((c) => c.until((v) => v.phase === "reveal", "round 2 reveal")));
-  check("all players locked in ends guessing early", () => assert.equal(host.view.phase, "reveal"));
   check("everyone scores 3 for three correct guesses", () => {
     for (const row of host.view.scores) assert.equal(row.roundPoints, 3, `${row.name}`);
   });
