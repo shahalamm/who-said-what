@@ -1,0 +1,31 @@
+{
+  "name": "who-said-that",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Real-time multiplayer party game: answer a spicy debate question in secret, then guess who wrote each answer.",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,magenta \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm --workspace server run dev",
+    "dev:client": "npm --workspace client run dev",
+    "build": "npm --workspace client run build && npm --workspace server run build",
+    "start": "npm --workspace server run start",
+    "typecheck": "npm --workspace server run typecheck && npm --workspace client run typecheck",
+    "test": "node tests/run.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "overrides": {
+    "ws": "^8.23.1",
+    "engine.io-client": {
+      "ws": "^8.23.1"
+    }
+  }
+}
