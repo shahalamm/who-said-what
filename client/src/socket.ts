@@ -9,7 +9,10 @@ const SESSION_KEY = "who-said-that.session";
  */
 export const socket: Socket<ServerEvents, ClientEvents> = io({
   autoConnect: true,
-  transports: ["websocket", "polling"],
+  // Socket.IO's default: connect by HTTP long-polling, then upgrade to a
+  // websocket once one is known to work. Slower to reach full speed than
+  // forcing websockets, but it connects on restrictive networks (corporate
+  // proxies, some mobile carriers) where a websocket upgrade is blocked.
   reconnectionDelay: 400,
   reconnectionDelayMax: 3000,
 });
