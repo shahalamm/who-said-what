@@ -177,11 +177,15 @@ leaves the lobby, and are reaped after 30 minutes of being both idle and empty.
 
 ## Questions
 
-48 questions written for one specific group of friends -- Gargi, Shubhika,
+60 questions written for one specific group of friends -- Gargi, Shubhika,
 Subhadev, Shah, Anubha, Aparna, Junaid and Akansha -- split into Mild (24,
-affectionate teasing) and Spicy (24, pointed enough to start an argument).
-Each asks for an opinion, a reason or a choice, so answers are distinctive
-enough to be guessable. No question repeats within a game.
+affectionate teasing) and Spicy (36, pointed enough to start an argument),
+including a block of survival, betrayal and vote-someone-off questions.
+
+43 of the 60 name a person outright; the rest force you to name one in the
+answer. Generic opinion questions were deliberately cut: they produce answers
+nobody can attribute, which makes the guessing round dull. No question repeats
+within a game.
 
 To play with a different group, rewrite `server/src/questions.ts`. Nothing else
 depends on the names.
